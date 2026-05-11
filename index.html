@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhoneMap - Lacak Lokasi dari Nomor Telepon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">📍</div>
+        <span class="logo-text">PhoneMap</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Tutup Sidebar">&#10094;</button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari nama atau nomor telepon..." />
+        <button class="clear-btn" id="clearSearch" title="Hapus pencarian">✕</button>
+      </div>
+    </div>
+
+    <!-- Add Contact Form -->
+    <div class="add-section">
+      <button class="add-btn" id="toggleAddForm">
+        <span>➕</span> Tambah Kontak
+      </button>
+      <div class="add-form" id="addForm" style="display:none;">
+        <h3>Tambah Kontak Baru</h3>
+        <div class="form-group">
+          <label>Nama</label>
+          <input type="text" id="contactName" placeholder="Masukkan nama..." />
+        </div>
+        <div class="form-group">
+          <label>Nomor Telepon</label>
+          <input type="tel" id="contactPhone" placeholder="+62 812 3456 7890" />
+        </div>
+        <div class="form-group">
+          <label>Kota / Lokasi</label>
+          <select id="contactCity">
+            <option value="">-- Pilih Kota --</option>
+            <option value="jakarta">Jakarta</option>
+            <option value="surabaya">Surabaya</option>
+            <option value="bandung">Bandung</option>
+            <option value="medan">Medan</option>
+            <option value="semarang">Semarang</option>
+            <option value="makassar">Makassar</option>
+            <option value="palembang">Palembang</option>
+            <option value="tangerang">Tangerang</option>
+            <option value="depok">Depok</option>
+            <option value="bekasi">Bekasi</option>
+            <option value="yogyakarta">Yogyakarta</option>
+            <option value="bali">Bali (Denpasar)</option>
+            <option value="balikpapan">Balikpapan</option>
+            <option value="manado">Manado</option>
+            <option value="pekanbaru">Pekanbaru</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Operator</label>
+          <select id="contactOperator">
+            <option value="Telkomsel">Telkomsel</option>
+            <option value="Indosat">Indosat Ooredoo</option>
+            <option value="XL Axiata">XL Axiata</option>
+            <option value="Tri">Tri (3)</option>
+            <option value="Smartfren">Smartfren</option>
+            <option value="Axis">Axis</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="contactStatus">
+            <option value="online">🟢 Online</option>
+            <option value="offline">🔴 Offline</option>
+            <option value="away">🟡 Away</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button class="btn-cancel" id="cancelAdd">Batal</button>
+          <button class="btn-save" id="saveContact">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact List -->
+    <div class="contacts-section">
+      <div class="contacts-header">
+        <span class="contacts-title">Daftar Kontak</span>
+        <span class="contacts-count" id="contactsCount">0 kontak</span>
+      </div>
+      <div class="contacts-list" id="contactsList"></div>
+    </div>
+  </div>
+
+  <!-- Sidebar Open Button (when closed) -->
+  <button class="sidebar-open-btn" id="sidebarOpenBtn" style="display:none;" title="Buka Sidebar">&#10095;</button>
+
+  <!-- Map Container -->
+  <div class="map-wrapper">
+    <div id="map"></div>
+
+    <!-- Map Controls -->
+    <div class="map-controls">
+      <button class="map-ctrl-btn" id="showAllBtn" title="Tampilkan Semua Kontak">🗺️ Semua</button>
+      <button class="map-ctrl-btn" id="myLocationBtn" title="Lokasi Saya">📍 Lokasi Saya</button>
+      <button class="map-ctrl-btn active" id="clusterBtn" title="Cluster Mode">🔵 Cluster</button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-icon">👥</span>
+        <span id="totalContacts">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-item online">
+        <span class="stat-icon">🟢</span>
+        <span id="onlineContacts">0</span>
+        <span class="stat-label">Online</span>
+      </div>
+      <div class="stat-item offline">
+        <span class="stat-icon">🔴</span>
+        <span id="offlineContacts">0</span>
+        <span class="stat-label">Offline</span>
+      </div>
+      <div class="stat-item away">
+        <span class="stat-icon">🟡</span>
+        <span id="awayContacts">0</span>
+        <span class="stat-label">Away</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel" id="detailPanel" style="display:none;">
+    <div class="detail-header">
+      <div class="detail-avatar" id="detailAvatar"></div>
+      <div class="detail-info">
+        <h2 id="detailName"></h2>
+        <span class="detail-status" id="detailStatus"></span>
+      </div>
+      <button class="detail-close" id="detailClose">✕</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-row">
+        <span class="detail-label">📞 Nomor</span>
+        <span class="detail-value" id="detailPhone"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">📡 Operator</span>
+        <span class="detail-value" id="detailOperator"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">📍 Lokasi</span>
+        <span class="detail-value" id="detailLocation"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">🕐 Terakhir Aktif</span>
+        <span class="detail-value" id="detailLastSeen"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">🌐 Koordinat</span>
+        <span class="detail-value" id="detailCoords"></span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="detail-btn call" id="detailCall">📞 Hubungi</button>
+      <button class="detail-btn locate" id="detailLocate">🗺️ Fokus Peta</button>
+      <button class="detail-btn delete" id="detailDelete">🗑️ Hapus</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <p>Memuat peta...</p>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
