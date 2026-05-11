@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhoneTrack Maps — Lacak Lokasi dari Nomor Telepon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">📍</div>
+      <div>
+        <h1>PhoneTrack</h1>
+        <span>Maps Prototype</span>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Tutup sidebar">&#10005;</button>
+  </div>
+
+  <!-- ADD CONTACT FORM -->
+  <div class="section">
+    <h2 class="section-title">Tambah Kontak</h2>
+    <form id="addContactForm" class="add-form">
+      <div class="form-group">
+        <label>Nama</label>
+        <input type="text" id="inputName" placeholder="Nama kontak..." required />
+      </div>
+      <div class="form-group">
+        <label>Nomor Telepon</label>
+        <input type="tel" id="inputPhone" placeholder="+62 812 3456 7890" required />
+      </div>
+      <div class="form-group">
+        <label>Kota / Lokasi</label>
+        <select id="inputCity">
+          <option value="">-- Pilih Kota --</option>
+          <option value="jakarta">Jakarta</option>
+          <option value="surabaya">Surabaya</option>
+          <option value="bandung">Bandung</option>
+          <option value="medan">Medan</option>
+          <option value="semarang">Semarang</option>
+          <option value="makassar">Makassar</option>
+          <option value="palembang">Palembang</option>
+          <option value="yogyakarta">Yogyakarta</option>
+          <option value="denpasar">Denpasar (Bali)</option>
+          <option value="balikpapan">Balikpapan</option>
+          <option value="manado">Manado</option>
+          <option value="pontianak">Pontianak</option>
+          <option value="pekanbaru">Pekanbaru</option>
+          <option value="malang">Malang</option>
+          <option value="solo">Solo</option>
+          <option value="custom">📌 Koordinat Manual</option>
+        </select>
+      </div>
+      <div class="form-group" id="customCoordGroup" style="display:none;">
+        <label>Koordinat (lat, lng)</label>
+        <input type="text" id="inputCoord" placeholder="-6.2088, 106.8456" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="inputStatus">
+          <option value="active">🟢 Aktif</option>
+          <option value="idle">🟡 Idle</option>
+          <option value="offline">🔴 Offline</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Tambah Kontak</button>
+    </form>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="section">
+    <h2 class="section-title">Cari Kontak</h2>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Cari nama atau nomor..." />
+    </div>
+  </div>
+
+  <!-- CONTACT LIST -->
+  <div class="section contacts-section">
+    <div class="section-title-row">
+      <h2 class="section-title">Daftar Kontak</h2>
+      <span class="contact-count" id="contactCount">0</span>
+    </div>
+    <div id="contactList" class="contact-list"></div>
+  </div>
+</aside>
+
+<!-- OPEN SIDEBAR BUTTON (mobile / collapsed) -->
+<button class="open-sidebar-btn" id="openSidebarBtn" title="Buka sidebar">☰ Kontak</button>
+
+<!-- MAP CONTAINER -->
+<div id="map"></div>
+
+<!-- INFO PANEL (bottom) -->
+<div class="info-panel" id="infoPanel" style="display:none;">
+  <div class="info-panel-inner">
+    <button class="info-close" id="infoPanelClose">✕</button>
+    <div class="info-avatar" id="infoAvatar">👤</div>
+    <div class="info-details">
+      <h3 id="infoName">—</h3>
+      <p id="infoPhone">—</p>
+      <p id="infoLocation">—</p>
+      <div class="info-badges">
+        <span class="badge" id="infoBadgeStatus">—</span>
+        <span class="badge badge-time" id="infoBadgeTime">—</span>
+      </div>
+    </div>
+    <div class="info-actions">
+      <button class="btn btn-sm btn-call" onclick="simulateCall()">📞 Hubungi</button>
+      <button class="btn btn-sm btn-delete" id="infoBtnDelete">🗑 Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat"><span id="statTotal">0</span><small>Total</small></div>
+  <div class="stat stat-active"><span id="statActive">0</span><small>Aktif</small></div>
+  <div class="stat stat-idle"><span id="statIdle">0</span><small>Idle</small></div>
+  <div class="stat stat-offline"><span id="statOffline">0</span><small>Offline</small></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
