@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhoneTrack Maps — Lacak Lokasi Nomor Telepon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">📍</div>
+      <div>
+        <div class="logo-title">PhoneTrack</div>
+        <div class="logo-sub">Maps Prototype</div>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Tutup sidebar">&#10005;</button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Cari nama atau nomor..." />
+  </div>
+
+  <!-- ADD CONTACT -->
+  <div class="section-label">Tambah Kontak</div>
+  <div class="add-form" id="addForm">
+    <input type="text" id="inputName" placeholder="Nama kontak" maxlength="40" />
+    <input type="tel" id="inputPhone" placeholder="+62 812 3456 7890" maxlength="20" />
+    <input type="text" id="inputCity" placeholder="Kota / Lokasi (contoh: Jakarta)" />
+    <div class="form-row">
+      <input type="number" id="inputLat" placeholder="Latitude" step="any" />
+      <input type="number" id="inputLng" placeholder="Longitude" step="any" />
+    </div>
+    <div class="color-picker-row">
+      <span>Warna marker:</span>
+      <div class="color-options" id="colorOptions">
+        <div class="color-dot selected" data-color="#4285F4" style="background:#4285F4"></div>
+        <div class="color-dot" data-color="#EA4335" style="background:#EA4335"></div>
+        <div class="color-dot" data-color="#34A853" style="background:#34A853"></div>
+        <div class="color-dot" data-color="#FBBC05" style="background:#FBBC05"></div>
+        <div class="color-dot" data-color="#9C27B0" style="background:#9C27B0"></div>
+        <div class="color-dot" data-color="#FF5722" style="background:#FF5722"></div>
+      </div>
+    </div>
+    <button class="btn-add" id="btnAdd">+ Tambah Kontak</button>
+    <button class="btn-pick" id="btnPickMap">📌 Pilih dari Peta</button>
+  </div>
+
+  <!-- CONTACT LIST -->
+  <div class="section-label" style="margin-top:16px;">
+    Daftar Kontak
+    <span class="contact-count" id="contactCount">0</span>
+  </div>
+  <div class="contact-list" id="contactList"></div>
+
+  <!-- FOOTER -->
+  <div class="sidebar-footer">
+    <button class="btn-export" id="btnExport">⬇ Export JSON</button>
+    <button class="btn-import" id="btnImport">⬆ Import JSON</button>
+    <input type="file" id="fileImport" accept=".json" style="display:none" />
+  </div>
+</div>
+
+<!-- OPEN SIDEBAR BUTTON (when closed) -->
+<button class="open-sidebar-btn" id="openSidebarBtn" title="Buka sidebar">☰</button>
+
+<!-- MAP CONTAINER -->
+<div id="map"></div>
+
+<!-- PICKING MODE BANNER -->
+<div class="pick-banner" id="pickBanner">
+  📌 Klik pada peta untuk memilih lokasi kontak
+  <button id="cancelPick">Batal</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">&#10005;</button>
+    <div class="modal-avatar" id="modalAvatar"></div>
+    <div class="modal-name" id="modalName"></div>
+    <div class="modal-phone" id="modalPhone"></div>
+    <div class="modal-city" id="modalCity"></div>
+    <div class="modal-coords" id="modalCoords"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-locate" id="btnModalLocate">🗺 Tampilkan di Peta</button>
+      <button class="btn-modal-delete" id="btnModalDelete">🗑 Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
